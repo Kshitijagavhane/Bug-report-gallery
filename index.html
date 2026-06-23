@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bugify // Bug Report Gallery</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Lucide Icons for premium visual feel -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <!-- <i data-lucide="shield-alert"></i> -->
+                    </div>
+                    <div class="logo-text">
+                        <h1>Bugify</h1>
+                        <span>Bug Report Gallery</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <button id="db-status-btn" class="db-status-btn disconnected" title="Supabase Database Settings"
+                    aria-label="Database settings">
+                    <i data-lucide="database"></i>
+                    <span class="db-status-text">Database Setup</span>
+                </button>
+                <div class="system-status">
+                    <span class="pulse-dot"></span>
+                    <span class="status-text">System Live</span>
+                </div>
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark/light mode">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD METRICS -->
+        <section class="metrics-grid" aria-label="Bug status metrics">
+            <div class="metric-card" id="metric-total">
+                <div class="metric-icon total">
+                    <i data-lucide="bug"></i>
+                </div>
+                <div class="metric-info">
+                    <span class="metric-label">Total Bugs</span>
+                    <h2 class="metric-value" id="count-total">0</h2>
+                </div>
+                <div class="metric-glow"></div>
+            </div>
+
+            <div class="metric-card" id="metric-open">
+                <div class="metric-icon open">
+                    <i data-lucide="folder-open"></i>
+                </div>
+                <div class="metric-info">
+                    <span class="metric-label">Open Bugs</span>
+                    <h2 class="metric-value" id="count-open">0</h2>
+                </div>
+                <div class="metric-glow"></div>
+            </div>
+
+            <div class="metric-card" id="metric-resolved">
+                <div class="metric-icon resolved">
+                    <i data-lucide="check-circle-2"></i>
+                </div>
+                <div class="metric-info">
+                    <span class="metric-label">Resolved</span>
+                    <h2 class="metric-value" id="count-resolved">0</h2>
+                </div>
+                <div class="metric-glow"></div>
+            </div>
+
+            <div class="metric-card" id="metric-high">
+                <div class="metric-icon high">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+                <div class="metric-info">
+                    <span class="metric-label">High Priority</span>
+                    <h2 class="metric-value" id="count-high">0</h2>
+                </div>
+                <div class="metric-glow"></div>
+            </div>
+        </section>
+
+        <!-- MAIN LAYOUT -->
+        <main class="app-content">
+            <!-- SIDEBAR: CONTROLS & NEW BUG FORM -->
+            <aside class="sidebar-section">
+                <!-- SEARCH & FILTER PANEL -->
+                <div class="card panel-card">
+                    <h3 class="panel-title">
+                        <i data-lucide="sliders-horizontal"></i>
+                        Filter & Search
+                    </h3>
+
+                    <div class="control-group">
+                        <label for="search-input" class="field-label">Search Bugs</label>
+                        <div class="search-wrapper">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="search-input" placeholder="Search by title..." autocomplete="off">
+                            <button id="search-clear-btn" class="clear-btn" aria-label="Clear search">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <span class="field-label">Priority Filter</span>
+                        <div class="filter-pills" id="priority-filters">
+                            <button class="filter-pill active" data-priority="all">All</button>
+                            <button class="filter-pill" data-priority="High">High</button>
+                            <button class="filter-pill" data-priority="Medium">Medium</button>
+                            <button class="filter-pill" data-priority="Low">Low</button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <span class="field-label">Status Filter</span>
+                        <div class="filter-pills" id="status-filters">
+                            <button class="filter-pill active" data-status="all">All</button>
+                            <button class="filter-pill" data-status="Open">Open</button>
+                            <button class="filter-pill" data-status="Resolved">Resolved</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN GRID: BUG REPORT CARDS -->
+            <section class="gallery-section" aria-label="Bug Report Grid">
+                <!-- REPORT A NEW BUG -->
+                <div class="card panel-card form-panel top-form-panel">
+                    <h3 class="panel-title">
+                        <i data-lucide="plus-circle"></i>
+                        Report a New Bug
+                    </h3>
+
+                    <form id="bug-report-form" novalidate>
+                        <div class="form-top-row">
+                            <div class="form-group flex-grow">
+                                <label for="form-title" class="field-label">Bug Title</label>
+                                <input type="text" id="form-title" placeholder="e.g. Login page fails on mobile Chrome"
+                                    required>
+                                <span class="error-msg" id="title-error">Bug title is required</span>
+                            </div>
+
+                            <div class="form-group priority-select-group">
+                                <label for="form-priority" class="field-label">Priority</label>
+                                <select id="form-priority">
+                                    <option value="Low">Low (Green)</option>
+                                    <option value="Medium" selected>Medium (Yellow)</option>
+                                    <option value="High">High (Red)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group status-select-group">
+                                <label for="form-status" class="field-label">Status</label>
+                                <select id="form-status">
+                                    <option value="Open" selected>Open</option>
+                                    <option value="Resolved">Resolved</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="form-description" class="field-label">Description (Optional)</label>
+                            <textarea id="form-description" rows="2"
+                                placeholder="Provide details on how to reproduce the bug..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="submit-bug" class="btn btn-primary">
+                                <i data-lucide="plus"></i>
+                                Add Bug Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="gallery-header">
+                    <h2 class="gallery-title">Active Bug Gallery <span id="gallery-count-badge">0</span></h2>
+                    <div class="sort-wrapper">
+                        <label for="sort-select" class="sort-label">Sort by:</label>
+                        <select id="sort-select">
+                            <option value="default">Default</option>
+                            <option value="title-asc">Title: A to Z</option>
+                            <option value="priority-desc">Priority: High to Low</option>
+                            <option value="status-open">Status: Open First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Empty state visual -->
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">
+                        <i data-lucide="search-code"></i>
+                    </div>
+                    <h3>No bug reports found</h3>
+                    <p>Try adjusting your search criteria, filter configuration, or submit a new bug.</p>
+                </div>
+
+                <!-- Bug cards container -->
+                <div id="bug-cards-container" class="bug-grid">
+                    <!-- Cards injected by JS -->
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>Bugify Client Bug Portal. Designed with vanilla technology & premium engineering.</p>
+        </footer>
+    </div>
+
+    <!-- DATABASE SETTINGS MODAL -->
+    <div id="db-modal" class="modal-overlay hidden">
+        <div class="modal-content card">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i data-lucide="database"></i>
+                    Supabase Connection
+                </h3>
+                <button id="close-db-modal" class="close-btn" aria-label="Close database settings" type="button">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div id="modal-connection-status" class="connection-status-bar status-connected hidden">
+                    <i data-lucide="check-circle"></i>
+                    <span>Connected to Supabase</span>
+                </div>
+                <p class="modal-info">Connect to a live Supabase database for real-time synchronization across all devices.</p>
+
+                <form id="db-config-form" novalidate>
+                    <div class="form-group">
+                        <label for="db-url" class="field-label">Supabase URL</label>
+                        <input type="text" id="db-url" placeholder="https://your-project.supabase.co" required>
+                        <span class="error-msg" id="db-url-error">A valid Supabase Project URL is required</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="db-key" class="field-label">Supabase Anon Key</label>
+                        <input type="password" id="db-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                            required>
+                        <span class="error-msg" id="db-key-error">The public Anon Key is required</span>
+                    </div>
+
+                    <div class="form-actions-row">
+                        <button type="submit" id="connect-db" class="btn btn-primary">
+                            <i data-lucide="link-2"></i>
+                            Connect
+                        </button>
+                        <button type="button" id="disconnect-db" class="btn btn-secondary hidden">
+                            <i data-lucide="link-2-off"></i>
+                            Disconnect
+                        </button>
+                    </div>
+                </form>
+
+                <div id="seed-data-section" class="seed-section hidden">
+                    <div class="divider"></div>
+                    <p class="seed-text">Database empty? Prepopulate it with sample bug reports to test functionality.
+                    </p>
+                    <button id="seed-db-btn" class="btn btn-secondary">
+                        <i data-lucide="database-backup"></i>
+                        Seed Sample Data
+                    </button>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="sql-instructions">
+                    <h4><i data-lucide="terminal"></i> Setup Instructions</h4>
+                    <p>Run this SQL query in your Supabase SQL Editor to prepare your database:</p>
+                    <pre><code class="sql-code">-- Create bugs table
+create table public.bugs (
+  id uuid default gen_random_uuid() primary key,
+  title text not null,
+  description text,
+  priority text not null check (priority in ('Low', 'Medium', 'High')),
+  status text not null check (status in ('Open', 'Resolved')),
+  created_at timestamptz default now() not null
+);
+
+-- Enable Row Level Security (RLS)
+alter table public.bugs enable row level security;
+create policy "Allow public access" on public.bugs for all using (true);
+
+-- Enable Realtime
+alter publication supabase_realtime add table public.bugs;</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
